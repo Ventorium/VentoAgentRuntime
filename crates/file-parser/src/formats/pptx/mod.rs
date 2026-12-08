@@ -118,6 +118,10 @@ pub fn parse(bytes: &[u8]) -> Result<Document, ConvertError> {
         .collect();
 
     for (slide_index, slide_path) in slide_paths.iter().enumerate() {
+        // Page attribution: record where this slide's content begins so a
+        // `PageBreak` marker can be inserted once we know the slide yielded
+        // blocks (numbered by 1-based deck position, matching `slide-{N}`).
+        let page_start = blocks.len();
         let tree = match pkg.borrow_mut().optional_xml_part(slide_path)? {
             Some(t) => t,
             None => {
@@ -210,6 +214,10 @@ pub fn parse(bytes: &[u8]) -> Result<Document, ConvertError> {
             if !notes_blocks.is_empty() {
                 blocks.push(Block::BlockQuote(notes_blocks));
             }
+        }
+
+        if blocks.len() > page_start {
+            blocks.insert(page_start, Block::PageBreak((slide_index + 1) as u32));
         }
     }
     if failed == slide_paths.len() {

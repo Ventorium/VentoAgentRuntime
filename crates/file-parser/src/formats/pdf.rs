@@ -28,8 +28,12 @@ pub fn to_markdown_with_images(bytes: &[u8]) -> Result<PdfMarkdown, ConvertError
     // Emit `![图片N](image-N)` markers so image content stays visible in the
     // Markdown flow; embedded JPEG/JPEG2000 objects are also extracted so
     // callers can write the actual files next to the markdown.
+    //
+    // `include_page_numbers` emits a `<!-- @source page=N -->` comment before
+    // each page's content so LLM citations can trace text back to its page.
     let opts = vento_pdf_engine::PdfOptions::new().markdown(vento_pdf_engine::MarkdownOptions {
         include_images: true,
+        include_page_numbers: true,
         ..Default::default()
     });
     let result = vento_pdf_engine::process_pdf_mem_with_options(bytes, opts).map_err(map_error)?;

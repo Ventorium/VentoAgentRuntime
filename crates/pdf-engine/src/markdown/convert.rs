@@ -637,6 +637,27 @@ fn count_table_columns(table_md: &str) -> usize {
     0
 }
 
+/// Source-attribution marker for `page` (1-based): an HTML comment that lets
+/// downstream consumers (e.g. LLM citations) trace the surrounding content
+/// back to the source page.
+fn page_source_marker(page: u32) -> String {
+    format!("<!-- @source page={page} -->")
+}
+
+/// Emit the page marker for `page` when enabled, closing any open paragraph
+/// first so the marker sits on its own line between the pages' content.
+fn emit_page_marker(output: &mut String, in_paragraph: &mut bool, page: u32, enabled: bool) {
+    if !enabled {
+        return;
+    }
+    if *in_paragraph {
+        output.push_str("\n\n");
+        *in_paragraph = false;
+    }
+    output.push_str(&page_source_marker(page));
+    output.push_str("\n\n");
+}
+
 /// Flush any remaining tables and images for a given page
 fn flush_page_tables_and_images(
     page: u32,
@@ -851,6 +872,7 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
                 if p >= line.page {
                     break;
                 }
+                emit_page_marker(&mut output, &mut in_paragraph, p, options.include_page_numbers);
                 flush_page_tables_and_images(
                     p,
                     &page_blocks,
@@ -871,9 +893,7 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
             prev_x = 0.0;
             paragraph_in_wrapped_bold_run = false;
 
-            if options.include_page_numbers {
-                output.push_str(&format!("<!-- Page {} -->\n\n", current_page));
-            }
+            emit_page_marker(&mut output, &mut in_paragraph, current_page, options.include_page_numbers);
         }
 
         // Insert tables and images through one ordered stream. Chart/prose
@@ -1257,6 +1277,7 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
         if p <= current_page {
             continue;
         }
+        emit_page_marker(&mut output, &mut in_paragraph, p, options.include_page_numbers);
         flush_page_tables_and_images(
             p,
             &page_blocks,
@@ -1339,9 +1360,7 @@ pub fn to_markdown_from_lines(lines: Vec<TextLine>, options: MarkdownOptions) ->
             prev_had_dot_leaders = false;
             paragraph_in_wrapped_bold_run = false;
 
-            if options.include_page_numbers {
-                output.push_str(&format!("<!-- Page {} -->\n\n", current_page));
-            }
+            emit_page_marker(&mut output, &mut in_paragraph, current_page, options.include_page_numbers);
         }
 
         // Paragraph break: large forward Y gap (normal) or large backward jump
@@ -2302,6 +2321,75 @@ mod tests {
         assert!(
             md.contains("1. ") && md.contains("A model has CB-1"),
             "numbered list item should remain intact: {md}"
+        );
+    }
+
+    #[test]
+    fn page_source_markers_delimit_text_pages() {
+        let mut options = MarkdownOptions::default();
+        options.include_page_numbers = true;
+        options.format_urls = false;
+        let lines = vec![
+            line_at("First page body.", 1, 700.0),
+            line_at("Second page body.", 2, 700.0),
+        ];
+        let md = to_markdown_from_lines_with_tables_and_images(
+            lines,
+            options,
+            HashMap::new(),
+            HashMap::new(),
+            &HashMap::new(),
+            &std::collections::HashSet::new(),
+            None,
+        );
+        let m1 = md.find("<!-- @source page=1 -->").expect("marker for page 1");
+        let m2 = md.find("<!-- @source page=2 -->").expect("marker for page 2");
+        assert!(m1 < m2, "page 1 marker must precede page 2 marker: {md}");
+        assert!(
+            m1 < md.find("First page body.").unwrap(),
+            "page 1 marker must precede page 1 content: {md}"
+        );
+        assert!(
+            m2 < md.find("Second page body.").unwrap(),
+            "page 2 marker must precede page 2 content: {md}"
+        );
+    }
+
+    #[test]
+    fn page_source_markers_cover_table_only_pages() {
+        // Page 2 has only a table (no text lines) — it must still get a marker.
+        let mut options = MarkdownOptions::default();
+        options.include_page_numbers = true;
+        options.format_urls = false;
+        let lines = vec![
+            line_at("Prose on page one.", 1, 700.0),
+            line_at("Prose on page three.", 3, 700.0),
+        ];
+        let mut tables: HashMap<u32, Vec<PositionedMarkdown>> = HashMap::new();
+        tables.insert(
+            2,
+            vec![PositionedMarkdown::new(
+                700.0,
+                90.0,
+                "| A | B |\n|---|---|\n| 1 | 2 |\n".into(),
+                None,
+            )],
+        );
+        let md = to_markdown_from_lines_with_tables_and_images(
+            lines,
+            options,
+            tables,
+            HashMap::new(),
+            &HashMap::new(),
+            &std::collections::HashSet::new(),
+            None,
+        );
+        assert!(md.contains("<!-- @source page=1 -->"), "{md}");
+        assert!(md.contains("<!-- @source page=2 -->"), "{md}");
+        assert!(md.contains("<!-- @source page=3 -->"), "{md}");
+        assert!(
+            md.find("<!-- @source page=2 -->").unwrap() < md.find("| A | B |").unwrap(),
+            "table-only page marker must precede its table: {md}"
         );
     }
 }

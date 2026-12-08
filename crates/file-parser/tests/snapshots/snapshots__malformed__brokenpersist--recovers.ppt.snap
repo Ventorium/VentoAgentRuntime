@@ -2,6 +2,8 @@
 source: crates/file-parser/tests/snapshots.rs
 expression: output
 ---
+<!-- @source page=1 -->
+
 Deck Title Slide
 
 - Top level point

@@ -2,9 +2,13 @@
 source: crates/file-parser/tests/snapshots.rs
 expression: output
 ---
+<!-- @source page=1 -->
+
 [Jump to the second slide](#slide-2)
 
 [External link](https://example.com/)
+
+<!-- @source page=2 -->
 
 <a id="slide-2"></a>
 

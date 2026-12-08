@@ -35,6 +35,12 @@ pub enum Block {
     Rule,
     /// A displayed formula, as LaTeX math without delimiters.
     Math(String),
+    /// A page (or slide) boundary, carrying its 1-based page number as shown
+    /// in the source document. Parsers for paged formats (PDF, PPT/PPTX, ODP)
+    /// emit one before each page's content so downstream consumers — in
+    /// particular LLM citations — can trace text back to its source page.
+    /// Renderers emit it verbatim as a `<!-- @source page=N -->` comment.
+    PageBreak(u32),
 }
 
 impl Block {

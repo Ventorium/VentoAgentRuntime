@@ -2,6 +2,8 @@
 source: crates/file-parser/tests/snapshots.rs
 expression: output
 ---
+<!-- @source page=1 -->
+
 # Fixture Document
 
 Plain paragraph with **bold**, *italic*, and <s>struck</s> runs. **Style-bold paragraph with a** NotBold-styled span **inside.**
@@ -43,5 +45,7 @@ Text box: after the box.
 Value below one millionth: 0.0000004 should survive.
 
 1 Footnote after an astral character.
+
+<!-- @source page=2 -->
 
 i Endnote body text.

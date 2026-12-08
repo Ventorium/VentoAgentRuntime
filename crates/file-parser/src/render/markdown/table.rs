@@ -259,5 +259,7 @@ fn cell_block_text(block: &Block, rc: &Ctx, ctx: InlineContext, parts: &mut Vec<
             }
         }
         Block::Rule => {}
+        // Page markers never appear inside table cells.
+        Block::PageBreak(_) => {}
     }
 }

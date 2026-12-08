@@ -79,7 +79,10 @@ fn is_encrypted(pkg: &RefCell<Package>) -> Result<bool, ConvertError> {
 
 fn parse_presentation(pres: &Element, ctx: &Ctx) -> Result<Vec<Block>, ConvertError> {
     let mut blocks = Vec::new();
-    for page in pres.find_all(ns::DRAW, "page") {
+    for (idx, page) in pres.find_all(ns::DRAW, "page").enumerate() {
+        // Page attribution: marker is inserted only when the page yields
+        // content, numbered by 1-based deck position.
+        let page_start = blocks.len();
         let mut title = Vec::new();
         let mut body = Vec::new();
         let mut notes = Vec::new();
@@ -89,6 +92,9 @@ fn parse_presentation(pres: &Element, ctx: &Ctx) -> Result<Vec<Block>, ConvertEr
         // Speaker notes are included (fixed policy), set off as a quote.
         if !notes.is_empty() {
             blocks.push(Block::BlockQuote(notes));
+        }
+        if blocks.len() > page_start {
+            blocks.insert(page_start, Block::PageBreak((idx as u32) + 1));
         }
     }
     Ok(blocks)

@@ -1104,3 +1104,27 @@ fn cell_edge_whitespace_is_trimmed() {
     )]);
     assert_eq!(md, "|  |  |\n| --- | --- |\n| padded | plain |\n");
 }
+
+#[test]
+fn page_break_renders_source_marker_before_each_pages_content() {
+    let md = doc(vec![
+        Block::PageBreak(1),
+        Block::Paragraph(vec![Inline::plain("First page text.")]),
+        Block::PageBreak(2),
+        Block::Paragraph(vec![Inline::plain("Second page text.")]),
+    ]);
+    assert_eq!(
+        md,
+        "<!-- @source page=1 -->\n\nFirst page text.\n\n<!-- @source page=2 -->\n\nSecond page text.\n"
+    );
+}
+
+#[test]
+fn page_break_inside_table_cell_is_ignored() {
+    let cell = Cell::new(vec![
+        Block::PageBreak(3),
+        Block::Paragraph(vec![Inline::plain("value")]),
+    ]);
+    let md = doc(vec![table_from(vec![vec![cell]], 0)]);
+    assert_eq!(md, "|  |\n| --- |\n| value |\n");
+}

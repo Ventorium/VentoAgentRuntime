@@ -2,6 +2,8 @@
 source: crates/file-parser/tests/snapshots.rs
 expression: output
 ---
+<!-- @source page=1 -->
+
 Kicker before the title
 
 ## Title placed second

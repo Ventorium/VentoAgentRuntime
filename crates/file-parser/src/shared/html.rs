@@ -786,6 +786,7 @@ fn block_text(block: &Block) -> String {
             .collect::<Vec<_>>()
             .join(" "),
         Block::Rule => String::new(),
+        Block::PageBreak(_) => String::new(),
     }
 }
 

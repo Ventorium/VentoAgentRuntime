@@ -184,7 +184,7 @@ fn collect_note_refs(
                 }
             }
             Block::BlockQuote(blocks) => collect_note_refs(blocks, valid, order, seen),
-            Block::CodeBlock { .. } | Block::Rule | Block::Math(_) => {}
+            Block::CodeBlock { .. } | Block::Rule | Block::Math(_) | Block::PageBreak(_) => {}
         }
     }
 }
@@ -288,7 +288,7 @@ fn collect_block_assets(block: &Block, out: &mut Vec<AssetId>) {
             }
         }
         Block::BlockQuote(blocks) => walk_blocks(blocks, out),
-        Block::CodeBlock { .. } | Block::Rule | Block::Math(_) => {}
+        Block::CodeBlock { .. } | Block::Rule | Block::Math(_) | Block::PageBreak(_) => {}
     }
 }
 
@@ -346,6 +346,9 @@ fn render_block(block: &Block, rc: &Ctx) -> Option<String> {
             Some(format!("{fence}{lang}\n{body}\n{fence}"))
         }
         Block::Rule => Some("---".to_string()),
+        // Page/slide boundary: a source-attribution comment the LLM can use
+        // to cite the originating page.
+        Block::PageBreak(page) => Some(format!("<!-- @source page={page} -->")),
         Block::Math(tex) => {
             let tex = tex.trim();
             if tex.is_empty() {

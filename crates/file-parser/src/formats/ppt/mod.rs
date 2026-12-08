@@ -359,7 +359,11 @@ impl Extractor {
         // slides), which order-based zipping would misattribute.
         let mut used = vec![false; notes.len()];
         let mut out = Vec::new();
-        for (sid, blocks) in slides {
+        for (idx, (sid, blocks)) in slides.into_iter().enumerate() {
+            // Page attribution: 1-based position in the surviving-slide list
+            // (empty slides produce no segment, so numbers are consecutive
+            // over the output).
+            out.push(Block::PageBreak((idx as u32) + 1));
             out.extend(blocks);
             for (i, (nid, nblocks)) in notes.iter_mut().enumerate() {
                 if !used[i] && sid.is_some() && *nid == sid {

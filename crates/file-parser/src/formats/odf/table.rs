@@ -196,6 +196,7 @@ fn block_bytes(blocks: &[Block]) -> u64 {
             Block::BlockQuote(blocks) => block_bytes(blocks),
             Block::CodeBlock { text, .. } => text.len() as u64,
             Block::Rule => 0,
+            Block::PageBreak(_) => 0,
         })
         .sum()
 }

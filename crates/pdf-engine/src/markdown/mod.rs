@@ -1288,7 +1288,9 @@ pub struct MarkdownOptions {
     pub include_images: bool,
     /// Include extracted hyperlinks
     pub include_links: bool,
-    /// Insert page break markers (<!-- Page N -->) between pages
+    /// Insert page source-attribution markers (`<!-- @source page=N -->`)
+    /// before each page's content, so downstream consumers (e.g. LLM
+    /// citations) can trace text back to its source page.
     pub include_page_numbers: bool,
     /// Strip repeated headers/footers that appear on many pages
     pub strip_headers_footers: bool,
