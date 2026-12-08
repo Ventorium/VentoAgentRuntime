@@ -1,6 +1,6 @@
 {
   "name": "@ventostack/file-parser",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Rust-native file parser converting enterprise documents to LLM Markdown",
   "license": "MIT",
   "repository": {
