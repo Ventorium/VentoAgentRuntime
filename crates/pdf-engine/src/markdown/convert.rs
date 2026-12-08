@@ -2346,9 +2346,11 @@ mod tests {
 
     #[test]
     fn page_source_markers_delimit_text_pages() {
-        let mut options = MarkdownOptions::default();
-        options.include_page_numbers = true;
-        options.format_urls = false;
+        let options = MarkdownOptions {
+            include_page_numbers: true,
+            format_urls: false,
+            ..Default::default()
+        };
         let lines = vec![
             line_at("First page body.", 1, 700.0),
             line_at("Second page body.", 2, 700.0),
@@ -2382,9 +2384,11 @@ mod tests {
     #[test]
     fn page_source_markers_cover_table_only_pages() {
         // Page 2 has only a table (no text lines) — it must still get a marker.
-        let mut options = MarkdownOptions::default();
-        options.include_page_numbers = true;
-        options.format_urls = false;
+        let options = MarkdownOptions {
+            include_page_numbers: true,
+            format_urls: false,
+            ..Default::default()
+        };
         let lines = vec![
             line_at("Prose on page one.", 1, 700.0),
             line_at("Prose on page three.", 3, 700.0),
