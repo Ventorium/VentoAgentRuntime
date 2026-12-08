@@ -872,7 +872,12 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
                 if p >= line.page {
                     break;
                 }
-                emit_page_marker(&mut output, &mut in_paragraph, p, options.include_page_numbers);
+                emit_page_marker(
+                    &mut output,
+                    &mut in_paragraph,
+                    p,
+                    options.include_page_numbers,
+                );
                 flush_page_tables_and_images(
                     p,
                     &page_blocks,
@@ -893,7 +898,12 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
             prev_x = 0.0;
             paragraph_in_wrapped_bold_run = false;
 
-            emit_page_marker(&mut output, &mut in_paragraph, current_page, options.include_page_numbers);
+            emit_page_marker(
+                &mut output,
+                &mut in_paragraph,
+                current_page,
+                options.include_page_numbers,
+            );
         }
 
         // Insert tables and images through one ordered stream. Chart/prose
@@ -1277,7 +1287,12 @@ pub(super) fn to_markdown_from_lines_with_tables_and_images(
         if p <= current_page {
             continue;
         }
-        emit_page_marker(&mut output, &mut in_paragraph, p, options.include_page_numbers);
+        emit_page_marker(
+            &mut output,
+            &mut in_paragraph,
+            p,
+            options.include_page_numbers,
+        );
         flush_page_tables_and_images(
             p,
             &page_blocks,
@@ -1360,7 +1375,12 @@ pub fn to_markdown_from_lines(lines: Vec<TextLine>, options: MarkdownOptions) ->
             prev_had_dot_leaders = false;
             paragraph_in_wrapped_bold_run = false;
 
-            emit_page_marker(&mut output, &mut in_paragraph, current_page, options.include_page_numbers);
+            emit_page_marker(
+                &mut output,
+                &mut in_paragraph,
+                current_page,
+                options.include_page_numbers,
+            );
         }
 
         // Paragraph break: large forward Y gap (normal) or large backward jump
@@ -2342,8 +2362,12 @@ mod tests {
             &std::collections::HashSet::new(),
             None,
         );
-        let m1 = md.find("<!-- @source page=1 -->").expect("marker for page 1");
-        let m2 = md.find("<!-- @source page=2 -->").expect("marker for page 2");
+        let m1 = md
+            .find("<!-- @source page=1 -->")
+            .expect("marker for page 1");
+        let m2 = md
+            .find("<!-- @source page=2 -->")
+            .expect("marker for page 2");
         assert!(m1 < m2, "page 1 marker must precede page 2 marker: {md}");
         assert!(
             m1 < md.find("First page body.").unwrap(),
